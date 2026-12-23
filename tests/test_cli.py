@@ -42,3 +42,19 @@ def test_report_only_prints_when_no_change_to_spec(tmp_path, monkeypatch, capsys
     main(["run", "--spec", "s.yaml"])
     main(["run", "--spec", "s.yaml"])
     assert "no client-visible changes" in capsys.readouterr().out
+
+
+def test_printing_the_report_survives_a_legacy_console(tmp_path):
+    import os
+    import subprocess
+
+    for v in ("spec-v1.yaml", "spec-v2.yaml"):
+        shutil.copy(EX / v, tmp_path / v)
+    env = {**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONPATH": str(Path(__file__).resolve().parents[1] / "src")}
+
+    def run(spec):
+        return subprocess.run([sys.executable, "-m", "specdrift", "run", "--spec", spec], cwd=tmp_path, env=env, capture_output=True)
+
+    assert run("spec-v1.yaml").returncode == 0
+    r = run("spec-v2.yaml")
+    assert r.returncode == 0, r.stderr.decode("cp1252", "replace")

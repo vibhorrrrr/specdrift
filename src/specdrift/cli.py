@@ -92,6 +92,9 @@ def cmd_run(a: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):  # reports contain → and emoji; never crash on a legacy console encoding
+        if hasattr(stream, "reconfigure") and (stream.encoding or "").lower().replace("-", "") != "utf8":
+            stream.reconfigure(errors="replace")
     p = argparse.ArgumentParser(prog="specdrift", description="Spot breaking API changes and fix the client code that uses them.")
     p.add_argument("--version", action="version", version=f"specdrift {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
