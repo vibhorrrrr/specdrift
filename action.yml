@@ -1,0 +1,85 @@
+name: specdrift
+description: Spot breaking changes in an upstream OpenAPI spec and open a pull request that fixes your client code.
+author: Vibhor Joshi
+branding:
+  icon: git-pull-request
+  color: orange
+
+inputs:
+  spec:
+    description: URL or path of the upstream OpenAPI spec (JSON or YAML).
+    required: true
+  snapshot:
+    description: Where the last seen spec is stored in your repo.
+    default: .specdrift/spec.json
+  src:
+    description: Directory with the client code to scan and fix.
+    default: .
+  exclude:
+    description: Newline-separated globs of files to leave alone (relative to src).
+    default: ""
+  test-command:
+    description: Command that runs your tests after the fix, e.g. "pytest -q". The PR is a draft if it fails.
+    default: ""
+  llm:
+    description: Ask Claude to propose fixes for changes that are not mechanical ("true" or "false").
+    default: "false"
+  anthropic-api-key:
+    description: Needed when llm is "true". Pass it from a repository secret.
+    default: ""
+  base:
+    description: Base branch for the pull request (defaults to the repository's default branch).
+    default: ""
+  python-version:
+    description: Python used to run specdrift.
+    default: "3.12"
+  token:
+    description: >-
+      Token used to open the pull request. The default GITHUB_TOKEN works, but pull requests it opens do not
+      trigger your other workflows; pass a fine-grained token or GitHub App token if your CI should run on them
+      (and give the same token to actions/checkout).
+    default: ${{ github.token }}
+
+outputs:
+  pull-request:
+    description: URL of the pull request, if one was opened.
+    value: ${{ steps.run.outputs.pull-request }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Install specdrift
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        LLM: ${{ inputs.llm }}
+      run: |
+        if [ "$LLM" = "true" ]; then pip install -q "$ACTION_PATH[llm]"; else pip install -q "$ACTION_PATH"; fi
+    - name: Check the upstream spec and open a pull request
+      id: run
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        SPEC: ${{ inputs.spec }}
+        SNAPSHOT: ${{ inputs.snapshot }}
+        SRC: ${{ inputs.src }}
+        EXCLUDE: ${{ inputs.exclude }}
+        TEST_COMMAND: ${{ inputs.test-command }}
+        LLM: ${{ inputs.llm }}
+        BASE: ${{ inputs.base }}
+      run: |
+        git config user.name "specdrift[bot]"
+        git config user.email "specdrift[bot]@users.noreply.github.com"
+        args=(run --spec "$SPEC" --snapshot "$SNAPSHOT" --src "$SRC" --fix --pr --report "$RUNNER_TEMP/specdrift.md")
+        while IFS= read -r glob; do [ -n "$glob" ] && args+=(--exclude "$glob"); done <<< "$EXCLUDE"
+        [ -n "$TEST_COMMAND" ] && args+=(--test "$TEST_COMMAND")
+        [ "$LLM" = "true" ] && args+=(--llm)
+        [ -n "$BASE" ] && args+=(--base "$BASE")
+        specdrift "${args[@]}" | tee "$RUNNER_TEMP/specdrift.log"
+        url=$(grep -Eo 'https://github.com/[^ ]+/pull/[0-9]+' "$RUNNER_TEMP/specdrift.log" | tail -1 || true)
+        echo "pull-request=$url" >> "$GITHUB_OUTPUT"
+        if [ -f "$RUNNER_TEMP/specdrift.md" ]; then cat "$RUNNER_TEMP/specdrift.md" >> "$GITHUB_STEP_SUMMARY"; fi

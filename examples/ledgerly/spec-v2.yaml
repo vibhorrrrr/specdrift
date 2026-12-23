@@ -1,0 +1,78 @@
+openapi: 3.0.3
+info: {title: Ledgerly API, version: 2.0.0}
+paths:
+  /payments:
+    get:
+      operationId: listCharges
+      parameters:
+        - {name: page_size, in: query, schema: {type: integer}, x-renamed-from: limit}
+        - {name: starting_after, in: query, schema: {type: string}}
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PaymentList"}
+    post:
+      operationId: createPayment
+      x-renamed-from: /charges
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PaymentCreate"}
+      responses:
+        "201":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Payment"}
+  /payments/{payment_id}:
+    get:
+      operationId: getCharge
+      parameters:
+        - {name: payment_id, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Payment"}
+  /customers/{customer_id}:
+    get:
+      operationId: getCustomer
+      parameters:
+        - {name: customer_id, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Customer"}
+components:
+  schemas:
+    PaymentCreate:
+      type: object
+      required: [amount_minor, receipt_email, currency]
+      properties:
+        amount_minor: {type: integer, example: 2500}
+        receipt_email: {type: string, example: "ana@example.com", x-renamed-from: customer_email}
+        currency: {type: string, example: "eur"}
+        description: {type: string, example: "Order 1042"}
+    Payment:
+      type: object
+      required: [id, amount_minor, status]
+      properties:
+        id: {type: string, example: "pay_1042"}
+        amount_minor: {type: integer, example: 2500}
+        receipt_email: {type: string, example: "ana@example.com", x-renamed-from: customer_email}
+        currency: {type: string, example: "eur"}
+        status: {type: string, enum: [pending, succeeded, failed, refunded], example: succeeded}
+        created: {type: integer, example: 1766400000}
+    PaymentList:
+      type: object
+      properties:
+        data: {type: array, items: {$ref: "#/components/schemas/Payment"}}
+        has_more: {type: boolean, example: false}
+    Customer:
+      type: object
+      properties:
+        id: {type: string, example: "cus_77"}
+        email: {type: string, example: "ana@example.com"}
+        name: {type: string, example: "Ana Lima"}
+        phone: {type: string, example: "+49 6421 2821"}

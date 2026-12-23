@@ -1,0 +1,75 @@
+openapi: 3.0.3
+info: {title: Ledgerly API, version: 1.0.0}
+paths:
+  /charges:
+    get:
+      operationId: listCharges
+      parameters:
+        - {name: limit, in: query, schema: {type: integer}}
+        - {name: starting_after, in: query, schema: {type: string}}
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ChargeList"}
+    post:
+      operationId: createCharge
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ChargeCreate"}
+      responses:
+        "201":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Charge"}
+  /charges/{charge_id}:
+    get:
+      operationId: getCharge
+      parameters:
+        - {name: charge_id, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Charge"}
+  /customers/{customer_id}:
+    get:
+      operationId: getCustomer
+      parameters:
+        - {name: customer_id, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Customer"}
+components:
+  schemas:
+    ChargeCreate:
+      type: object
+      required: [amount_cents, customer_email]
+      properties:
+        amount_cents: {type: integer, example: 2500}
+        customer_email: {type: string, example: "ana@example.com"}
+        description: {type: string, example: "Order 1042"}
+    Charge:
+      type: object
+      required: [id, amount_cents, status]
+      properties:
+        id: {type: string, example: "ch_1042"}
+        amount_cents: {type: integer, example: 2500}
+        customer_email: {type: string, example: "ana@example.com"}
+        fee_cents: {type: integer, example: 75}
+        status: {type: string, enum: [pending, succeeded, failed], example: succeeded}
+        created: {type: integer, example: 1766400000}
+    ChargeList:
+      type: object
+      properties:
+        data: {type: array, items: {$ref: "#/components/schemas/Charge"}}
+        has_more: {type: boolean, example: false}
+    Customer:
+      type: object
+      properties:
+        id: {type: string, example: "cus_77"}
+        email: {type: string, example: "ana@example.com"}
+        name: {type: string, example: "Ana Lima"}
