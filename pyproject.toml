@@ -3,8 +3,8 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "specdrift"
-version = "0.1.0"
+name = "specdrift-cli"
+version = "0.1.1"
 description = "Spot breaking changes in an upstream OpenAPI spec and open a pull request that fixes your client code."
 readme = "README.md"
 license = "MIT"

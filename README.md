@@ -81,7 +81,7 @@ Pull requests opened with the default `GITHUB_TOKEN` do not trigger your other w
 ## Use it from the command line
 
 ```bash
-pip install "git+https://github.com/vibhorrrrr/specdrift"   # add [llm] for Claude-proposed fixes; PyPI release coming
+pip install specdrift-cli         # or "specdrift-cli[llm]" for Claude-proposed fixes; the command is `specdrift`
 
 specdrift diff old.yaml new.yaml # classify changes; exits 1 if any is breaking
 specdrift run --spec https://api.example.com/openapi.json --src . --exclude "tests/*" \
