@@ -24,7 +24,7 @@ upstream spec changed
 
 ## What a pull request looks like
 
-This is the real PR body for the demo in [`examples/ledgerly`](examples/ledgerly): a payments API renames `/charges` to `/payments`, renames three fields and a query parameter, adds a required `currency` and drops `fee_cents`.
+This is the real PR body for the demo in [`examples/ledgerly`](examples/ledgerly): a payments API renames `/charges` to `/payments`, renames two fields (`customer_email`, `amount_cents`) and a query parameter (`limit`), adds a required `currency` and drops `fee_cents`.
 
 > ## Ledgerly API changed: 1.0.0 → 2.0.0
 >
@@ -81,7 +81,7 @@ Pull requests opened with the default `GITHUB_TOKEN` do not trigger your other w
 ## Use it from the command line
 
 ```bash
-pip install specdrift            # or specdrift[llm] for Claude-proposed fixes
+pip install "git+https://github.com/vibhorrrrr/specdrift"   # add [llm] for Claude-proposed fixes; PyPI release coming
 
 specdrift diff old.yaml new.yaml # classify changes; exits 1 if any is breaking
 specdrift run --spec https://api.example.com/openapi.json --src . --exclude "tests/*" \
