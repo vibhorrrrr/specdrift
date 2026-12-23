@@ -84,7 +84,8 @@ def render(
             summary += " Some changes do not touch this code."
         out.append(summary)
     if test:
-        out.append(f"Tests (`{test.command}`): {'✅ passed' if test.passed else '❌ failing, see below'}.")
+        shown = f"`{test.command}`" if len(test.command) <= 60 else "your test command"
+        out.append(f"Tests ({shown}): {'✅ passed' if test.passed else '❌ failing, see below'}.")
     out.append("")
 
     if auto:
